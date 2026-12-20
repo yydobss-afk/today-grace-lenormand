@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ee">
+  <meta name="description" content="專注當下的雷諾曼每日小記：抽一張牌、留下一張照片和一句筆記。資料只儲存在自己的裝置。">
+  <title>今日美好・雷諾曼小記</title>
+  <style>
+    :root{color-scheme:light;--bg:#f7f3ee;--card:#fffcf8;--ink:#2c3531;--muted:#6b746f;--sage:#5b7668;--sage-soft:#e7ede9;--warm:#efe4d2;--line:#e4ddd3}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+    button,select,textarea,input{font:inherit}.page{width:min(100% - 32px,640px);margin:0 auto;padding:36px 0 72px}
+    header{text-align:center;margin-bottom:24px}.tag{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--sage-soft);color:var(--sage);font-size:.8rem;letter-spacing:.06em}
+    h1{margin:12px 0 6px;font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(1.7rem,5vw,2.25rem);font-weight:500}.sub{margin:0;color:var(--muted);font-size:.94rem}.date-bar{margin-top:10px;color:var(--muted);font-size:.84rem}
+    .reminder-banner{display:none;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:14px 16px;border-radius:16px;background:var(--warm);border:1px solid #dccab0;font-size:.92rem}.reminder-banner.show{display:flex}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 12px 32px rgba(44,53,49,.05);margin-bottom:16px}.section-title{margin:0 0 12px;font-size:.9rem;color:var(--sage);font-weight:600;letter-spacing:.04em}
+    .photo-slot{display:grid;place-items:center;min-height:180px;border-radius:14px;border:1px dashed var(--line);background:var(--bg);overflow:hidden;color:var(--muted);text-align:center;padding:12px}.photo-slot img{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:10px}
+    .row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:500}.btn.small{min-height:36px;padding:0 13px;font-size:.86rem}.btn:hover{filter:brightness(.97)}.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #9db6a8;outline-offset:2px}
+    .picker-grid{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+    .wheel-stage{margin-top:14px;padding:16px;border-radius:16px;background:var(--bg);text-align:center}.wheel-pill{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;transition:transform .12s ease}.wheel-pill.spinning{transform:scale(1.05)}
+    .affirmation{margin-top:14px;padding:16px;border-radius:16px;background:var(--sage-soft);color:var(--ink)}.affirmation-label{font-size:.8rem;color:var(--sage);font-weight:600;margin-bottom:4px}.note-meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--muted);font-size:.82rem}textarea{min-height:76px;resize:vertical}.status{margin-top:12px;color:var(--muted);font-size:.84rem;text-align:right}.privacy-note{margin:16px 4px 0;color:var(--muted);font-size:.8rem;text-align:center}
+    .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:540px){.picker-grid{grid-template-columns:1fr}.reminder-banner{flex-direction:column;align-items:flex-start}.card{padding:20px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="reminder-banner" id="reminder-banner" role="status" aria-live="polite">
+      <span>晚上 10 點前小提醒：留存今天的美好，順手寫一句就夠了。</span>
+      <button class="btn small" id="dismiss-reminder" type="button">知道了</button>
+    </div>
+    <header>
+      <span class="tag">純本機・只留當日・每日 00:00 重置</span>
+      <h1>今日美好・雷諾曼小記</h1>
+      <p class="sub">專注當下的小工具；照片不限雷諾曼，50 字以內就能收進手機記事本。</p>
+      <div class="date-bar" id="date-bar"></div>
+    </header>
+    <section class="card" aria-labelledby="photo-title">
+      <h2 class="section-title" id="photo-title">當日照片日記（不強制，跨日自動清除）</h2>
+      <div class="photo-slot" id="photo-slot">今天還沒放照片（可留白，不限雷諾曼牌）</div>
+      <div class="row-actions">
+        <label class="btn small" for="photo-input" tabindex="0" id="photo-label">上傳今日照片</label>
+        <input class="visually-hidden" id="photo-input" type="file" accept="image/*" aria-label="上傳今日照片">
+        <button class="btn small" id="remove-photo-btn" type="button" hidden>移除照片</button>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="cards-title">
+      <h2 class="section-title" id="cards-title">雷諾曼 1–36 牌名 / 輪盤抽 1 張</h2>
+      <div class="picker-grid">
+        <label class="visually-hidden" for="card-select">選擇雷諾曼牌</label>
+        <select id="card-select" aria-label="雷諾曼 1 到 36 牌名下拉式選單"></select>
+        <button class="btn primary" id="spin-btn" type="button">輪盤抽 1 張</button>
+      </div>
+      <div class="wheel-stage" aria-live="polite" aria-atomic="true"><span class="wheel-pill" id="wheel-pill"></span></div>
+      <div class="affirmation"><div class="affirmation-label">今日自我肯定指引</div><div id="affirmation-text"></div></div>
+    </section>
+    <section class="card" aria-labelledby="note-title">
+      <h2 class="section-title" id="note-title">簡短筆記（50 字以內）</h2>
+      <label class="visually-hidden" for="note-input">今天的簡短筆記</label>
+      <textarea id="note-input" maxlength="50" placeholder="把精力留給日常，寫下今天的一個驗證或感受…"></textarea>
+      <div class="note-meta"><span>自動留存於本機</span><span id="note-count">0 / 50</span></div>
+      <div class="row-actions" style="margin-top:16px">
+        <button class="btn primary" id="copy-txt-btn" type="button">一鍵複製到記事本</button>
+        <button class="btn" id="download-txt-btn" type="button">匯出文字檔 (.txt)</button>
+        <button class="btn" id="notify-perm-btn" type="button">開啟頁面提醒</button>
+      </div>
+      <div class="status" id="status-text" role="status" aria-live="polite">已就緒</div>
+    </section>
+    <p class="privacy-note">筆記與照片只保存在這個瀏覽器的本機儲存空間，不會上傳。跨日清除；清除瀏覽器資料也會移除記錄。</p>
+  </main>
+  <script>
+    "use strict";
+    const CARDS = [
+      ["騎士","我有能力接住新的訊號，也保有決定要不要跟上的自由。"],["幸運草","我不需要把每一天都過成大事，微小的順手就已經足夠。"],["船","我可以給自己一點空間換氣，換個節奏不代表退縮。"],["房子","我能替自己營造安穩的邊界，先顧好眼前的生活。"],["樹","我的成長有自己的時區，慢一點依然算數。"],["雲","看不清的時候，我允許自己先不急著下定論。"],["蛇","我聽得見身體與直覺的提醒，也懂得選擇更安全的繞路。"],["棺材","我願意把已經結束的篇章合上，把力氣留給現在。"],["花束","我值得被好好對待，也願意真誠地接住善意。"],["鐮刀","我能俐落地做決定，放下不需要再背的負擔。"],["鞭子","反覆練習不是失敗，我正在把手感練得更清楚。"],["鳥","我的聲音有價值，簡短的交流也能帶來連結。"],["孩子","我保留了好奇心，允許自己從頭開始試一次。"],["狐狸","我懂得用更省力的方法做事，聰明不等於算計。"],["熊","我有足夠的份量守住自己的時間與底線。"],["星星","我心裡有方向感，不需要一次看完全部路標。"],["鸛鳥","我能適應微調與轉變，變動不一定帶來混亂。"],["狗","我值得擁有可依靠的關係，也先做自己可靠的伴。"],["塔","獨處不是孤立，我能從安靜的高度看清事情。"],["花園","我可以在人群裡自在呼吸，不必討好每一個人。"],["山","看見阻礙不代表我做不到，我可以先衡量再決定要不要爬。"],["路徑","每一個選擇都在累積經驗，我信任自己的判斷。"],["老鼠","我能及早發現耗電的地方，把小漏氣補起來。"],["心","我允許自己保有溫度與在乎，這不是軟弱。"],["戒指","我守得住對自己的小承諾，穩定來自重複。"],["書","還沒讀完的事不必焦慮，我會在需要的時候找到答案。"],["信","我的記錄有意義，哪怕只有一句話也算數。"],["紳士","我能把焦點放回當下，用清楚的行動回應生活。"],["淑女","我的感受值得被聽見，先安頓內在再對外。"],["百合","我喜歡單純與質感，把生活過乾淨就是力量。"],["太陽","我有能力讓日子亮起來，不需要等別人給光。"],["月亮","情緒會來也會走，我能陪著自己走完這段起伏。"],["鑰匙","換個角度通常就能開門，我不是沒有辦法。"],["魚","資源與靈感會流動，我不需要死守單一劇本。"],["錨","在紛亂裡我找得到定錨點，先回到呼吸就好。"],["十字","我承擔得起該負的責任，也知道什麼時候該放下。"]
+    ];
+    const STORAGE_KEY="today-grace-lenormand-lite-v1";
+    const $=id=>document.getElementById(id);
+    const cardSelect=$("card-select"),wheelPill=$("wheel-pill"),affirmationText=$("affirmation-text"),photoInput=$("photo-input"),photoSlot=$("photo-slot"),removePhotoBtn=$("remove-photo-btn"),noteInput=$("note-input"),noteCount=$("note-count"),statusText=$("status-text"),reminderBanner=$("reminder-banner");
+    CARDS.forEach(([name],i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=`${String(i+1).padStart(2,"0")}・${name}`;cardSelect.append(option)});
+    function todayKey(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`}
+    function createDefault(date){return {date,cardIndex:0,note:"",photoDataUrl:"",reminderDismissedDate:"",reminderNotifiedDate:""}}
+    function loadState(){const date=todayKey();try{const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(!raw||raw.date!==date)return createDefault(date);return {date,cardIndex:Math.min(35,Math.max(0,Number(raw.cardIndex)||0)),note:String(raw.note||"").slice(0,50),photoDataUrl:typeof raw.photoDataUrl==="string"?raw.photoDataUrl:"",reminderDismissedDate:String(raw.reminderDismissedDate||""),reminderNotifiedDate:String(raw.reminderNotifiedDate||"")}}catch{return createDefault(date)}}
+    let state=loadState(),isSpinning=false;
+    function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));statusText.textContent="已自動留存（本機）"}catch{statusText.textContent="本機儲存空間不足或不可用，請移除照片或匯出記錄"}}
+    function compressPhoto(file,maxSide=900,quality=.8){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(reader.error||new Error("讀取照片失敗"));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error("無法解碼照片"));image.onload=()=>{const scale=Math.min(1,maxSide/Math.max(image.width,image.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const context=canvas.getContext("2d");if(!context){reject(new Error("瀏覽器無法處理照片"));return}context.drawImage(image,0,0,canvas.width,canvas.height);try{resolve(canvas.toDataURL("image/jpeg",quality))}catch(error){reject(error)}};image.src=String(reader.result||"")};reader.readAsDataURL(file)})}
+    function formatPlainText(){const [name,affirmation]=CARDS[state.cardIndex];const lines=[`日期：${state.date}`,`雷諾曼：${String(state.cardIndex+1).padStart(2,"0")}・${name}`,`自我肯定：${affirmation}`];if(state.note.trim())lines.push(`筆記：${state.note.trim()}`);if(state.photoDataUrl)lines.push("照片：當日已附（僅存本機）");return lines.join("\n")}
+    function render(){const [name,affirmation]=CARDS[state.cardIndex];$("date-bar").textContent=`今日日期：${state.date}（每日 00:00 自動重置）`;cardSelect.value=String(state.cardIndex);wheelPill.textContent=`${String(state.cardIndex+1).padStart(2,"0")}・${name}`;affirmationText.textContent=affirmation;noteInput.value=state.note;noteCount.textContent=`${Array.from(state.note).length} / 50`;if(state.photoDataUrl){const image=document.createElement("img");image.src=state.photoDataUrl;image.alt="當日照片";photoSlot.replaceChildren(image);removePhotoBtn.hidden=false}else{photoSlot.textContent="今天還沒放照片（可留白，不限雷諾曼牌）";removePhotoBtn.hidden=true}}
+    function checkSchedule(){const now=new Date(),date=todayKey(now);if(date!==state.date){state=loadState();render();statusText.textContent="已到 00:00，開啟新的一天"}const hour=now.getHours();const inReminderWindow=hour>=20&&hour<22;reminderBanner.classList.toggle("show",inReminderWindow&&state.reminderDismissedDate!==date);if(inReminderWindow&&state.reminderNotifiedDate!==date&&"Notification" in window&&Notification.permission==="granted"){try{new Notification("今日美好小記",{body:"晚上 10 點前，留存今天的一個美好吧。"});state.reminderNotifiedDate=date;persist()}catch{statusText.textContent="無法顯示系統通知，頁面提醒仍可使用"}}}
+    photoInput.addEventListener("change",async()=>{const file=photoInput.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){statusText.textContent="請選擇圖片檔案";photoInput.value="";return}try{statusText.textContent="正在壓縮並存到本機…";state.photoDataUrl=await compressPhoto(file);persist();render()}catch{statusText.textContent="無法讀取或儲存照片，請換一張較小的圖片試試"}finally{photoInput.value=""}});
+    $("photo-label").addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();photoInput.click()}});
+    removePhotoBtn.addEventListener("click",()=>{state.photoDataUrl="";persist();render()});
+    cardSelect.addEventListener("change",()=>{state.cardIndex=Number(cardSelect.value);persist();render()});
+    $("spin-btn").addEventListener("click",()=>{if(isSpinning)return;isSpinning=true;$("spin-btn").disabled=true;wheelPill.classList.add("spinning");const target=Math.floor(Math.random()*CARDS.length);let ticks=0;const timer=setInterval(()=>{ticks++;const index=ticks>=12?target:Math.floor(Math.random()*CARDS.length);wheelPill.textContent=`${String(index+1).padStart(2,"0")}・${CARDS[index][0]}`;if(ticks>=12){clearInterval(timer);wheelPill.classList.remove("spinning");state.cardIndex=target;persist();render();isSpinning=false;$("spin-btn").disabled=false}},75)});
+    noteInput.addEventListener("input",()=>{const characters=Array.from(noteInput.value);if(characters.length>50)noteInput.value=characters.slice(0,50).join("");state.note=noteInput.value;noteCount.textContent=`${Array.from(state.note).length} / 50`;persist()});
+    $("copy-txt-btn").addEventListener("click",async()=>{try{if(!navigator.clipboard?.writeText)throw new Error("clipboard unavailable");await navigator.clipboard.writeText(formatPlainText());statusText.textContent="已複製，可直接貼到手機記事本"}catch{statusText.textContent="無法自動複製；請改用匯出文字檔（複製功能需安全連線）"}});
+    $("download-txt-btn").addEventListener("click",()=>{const blob=new Blob([formatPlainText()],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=`today-${state.date}.txt`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);statusText.textContent="已下載今日文字檔"});
+    $("notify-perm-btn").addEventListener("click",async()=>{if(!("Notification" in window)){statusText.textContent="此瀏覽器不支援系統通知，頁面開啟時仍會顯示提醒";return}try{const permission=await Notification.requestPermission();if(permission==="granted"){statusText.textContent="已允許通知；晚上 8–10 點頁面開啟時提醒一次";checkSchedule()}else statusText.textContent="未允許系統通知；頁面開啟時仍會顯示提醒"}catch{statusText.textContent="無法取得通知權限；頁面開啟時仍會顯示提醒"}});
+    $("dismiss-reminder").addEventListener("click",()=>{state.reminderDismissedDate=todayKey();persist();reminderBanner.classList.remove("show")});
+    render();checkSchedule();setInterval(checkSchedule,30000);
+  </script>
+</body>
+</html>
