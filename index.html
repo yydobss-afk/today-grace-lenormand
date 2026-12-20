@@ -58,7 +58,7 @@
     <section class="card" aria-labelledby="note-title">
       <h2 class="section-title" id="note-title">簡短筆記（50 字以內）</h2>
       <label class="visually-hidden" for="note-input">今天的簡短筆記</label>
-      <textarea id="note-input" maxlength="50" placeholder="把精力留給日常，寫下今天的一個驗證或感受…"></textarea>
+      <textarea id="note-input" placeholder="把精力留給日常，寫下今天的一個驗證或感受…"></textarea>
       <div class="note-meta"><span>自動留存於本機</span><span id="note-count">0 / 50</span></div>
       <div class="row-actions" style="margin-top:16px">
         <button class="btn primary" id="copy-txt-btn" type="button">一鍵複製到記事本</button>
@@ -80,7 +80,7 @@
     CARDS.forEach(([name],i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=`${String(i+1).padStart(2,"0")}・${name}`;cardSelect.append(option)});
     function todayKey(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`}
     function createDefault(date){return {date,cardIndex:0,note:"",photoDataUrl:"",reminderDismissedDate:"",reminderNotifiedDate:""}}
-    function loadState(){const date=todayKey();try{const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(!raw||raw.date!==date)return createDefault(date);return {date,cardIndex:Math.min(35,Math.max(0,Number(raw.cardIndex)||0)),note:String(raw.note||"").slice(0,50),photoDataUrl:typeof raw.photoDataUrl==="string"?raw.photoDataUrl:"",reminderDismissedDate:String(raw.reminderDismissedDate||""),reminderNotifiedDate:String(raw.reminderNotifiedDate||"")}}catch{return createDefault(date)}}
+    function loadState(){const date=todayKey();try{const stored=localStorage.getItem(STORAGE_KEY);if(!stored)return createDefault(date);const raw=JSON.parse(stored);if(!raw||raw.date!==date){localStorage.removeItem(STORAGE_KEY);return createDefault(date)}return {date,cardIndex:Math.min(35,Math.max(0,Number(raw.cardIndex)||0)),note:Array.from(String(raw.note||"")).slice(0,50).join(""),photoDataUrl:typeof raw.photoDataUrl==="string"?raw.photoDataUrl:"",reminderDismissedDate:String(raw.reminderDismissedDate||""),reminderNotifiedDate:String(raw.reminderNotifiedDate||"")}}catch{return createDefault(date)}}
     let state=loadState(),isSpinning=false;
     function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));statusText.textContent="已自動留存（本機）"}catch{statusText.textContent="本機儲存空間不足或不可用，請移除照片或匯出記錄"}}
     function compressPhoto(file,maxSide=900,quality=.8){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(reader.error||new Error("讀取照片失敗"));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error("無法解碼照片"));image.onload=()=>{const scale=Math.min(1,maxSide/Math.max(image.width,image.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const context=canvas.getContext("2d");if(!context){reject(new Error("瀏覽器無法處理照片"));return}context.drawImage(image,0,0,canvas.width,canvas.height);try{resolve(canvas.toDataURL("image/jpeg",quality))}catch(error){reject(error)}};image.src=String(reader.result||"")};reader.readAsDataURL(file)})}
